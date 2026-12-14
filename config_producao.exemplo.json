@@ -1,0 +1,20 @@
+{
+  "_comentario": "Copie para config_producao.json e preencha. Credenciais nunca vão neste arquivo: ficam em variáveis de ambiente (POWERBI_TOKEN, AIRFLOW_USUARIO, AIRFLOW_SENHA, TRINO_USUARIO, TRINO_SENHA, GITHUB_TOKEN, JIRA_EMAIL, JIRA_TOKEN, SLACK_BOT_TOKEN, SLACK_APP_TOKEN, ANTHROPIC_API_KEY).",
+  "repositorios": {
+    "consultas-lake": {"github": "minha-empresa/consultas-lake", "clone_local": "C:/holt/repos/consultas-lake"},
+    "dags-lake": {"github": "minha-empresa/dags-lake", "clone_local": "C:/holt/repos/dags-lake"}
+  },
+  "powerbi": {"workspaces": ["00000000-0000-0000-0000-000000000000"]},
+  "airflow": {"url": "https://airflow.minha-empresa.com"},
+  "trino": {"host": "trino.minha-empresa.com", "porta": 443, "catalogo": "lake"},
+  "tabelas_monitoradas": [
+    {"schema": "db_silver", "tabela": "dts_pagamentos", "coluna_data": "data_pagamento", "colunas_nulos": ["valor"]},
+    {"schema": "db_gold", "tabela": "dtg_vendas_diarias", "coluna_data": "data", "colunas_nulos": ["valor_vendido"]}
+  ],
+  "indicadores_monitorados": [
+    {"nome": "dtg_cancelamentos.taxa_cancelamento",
+     "sql_ultimos_8_dias": "SELECT data, avg(taxa_cancelamento) FROM db_gold.dtg_cancelamentos WHERE data >= current_date - INTERVAL '8' DAY AND data < current_date GROUP BY 1 ORDER BY 1"}
+  ],
+  "data_quality": {"tabela_resultados": "db_gold.dq_resultados"},
+  "jira": {"url": "https://minha-empresa.atlassian.net", "projeto": "DADOS"}
+}

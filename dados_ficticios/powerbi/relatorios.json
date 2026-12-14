@@ -1,0 +1,92 @@
+[
+  {
+    "id": "rpt-01",
+    "nome": "Vendas Diárias",
+    "workspace": "Comercial",
+    "dataset": "ds_vendas",
+    "consultas": [
+      "SELECT data, canal, pedidos, valor_vendido FROM db_gold.dtg_vendas_diarias"
+    ]
+  },
+  {
+    "id": "rpt-02",
+    "nome": "Metas Regionais",
+    "workspace": "Comercial",
+    "dataset": "ds_metas",
+    "consultas": [
+      "SELECT data, canal, valor_vendido FROM db_gold.dtg_vendas_diarias"
+    ]
+  },
+  {
+    "id": "rpt-03",
+    "nome": "Painel Executivo",
+    "workspace": "Diretoria",
+    "dataset": "ds_executivo",
+    "consultas": [
+      "SELECT data, pedidos, gmv, ticket_medio FROM db_gold.dtg_kpis_comercial"
+    ]
+  },
+  {
+    "id": "rpt-04",
+    "nome": "Funil de Pagamentos",
+    "workspace": "Financeiro",
+    "dataset": "ds_pagamentos",
+    "consultas": [
+      "SELECT data_pagamento, meio_pagamento, status, valor FROM db_silver.dts_pagamentos"
+    ]
+  },
+  {
+    "id": "rpt-05",
+    "nome": "Comercial Hotéis",
+    "workspace": "Hotel",
+    "dataset": "ds_hotel",
+    "consultas": [
+      "SELECT data, cidade, reservas, noites, valor_diaria FROM db_gold.dtg_reservas_hotel"
+    ]
+  },
+  {
+    "id": "rpt-06",
+    "nome": "Parceiros Hotel",
+    "workspace": "Hotel",
+    "dataset": "ds_parceiros",
+    "consultas": [
+      "SELECT data, nome_parceiro, reservas, valor_diaria FROM db_gold.dtg_reservas_hotel"
+    ]
+  },
+  {
+    "id": "rpt-07",
+    "nome": "Reembolsos",
+    "workspace": "Financeiro",
+    "dataset": "ds_reembolsos",
+    "consultas": [
+      "SELECT data, motivo, reembolsos, valor_reembolsado FROM db_gold.dtg_reembolsos"
+    ]
+  },
+  {
+    "id": "rpt-08",
+    "nome": "Cupons Campanha 2024",
+    "workspace": "Marketing",
+    "dataset": "ds_cupons",
+    "consultas": [
+      "SELECT campanha, data, usos FROM db_gold.dtg_cupons"
+    ]
+  },
+  {
+    "id": "rpt-09",
+    "nome": "Pedidos por Canal",
+    "workspace": "Comercial",
+    "dataset": "ds_canais",
+    "consultas": [
+      "SELECT data_pedido, canal, COUNT(*) FROM db_silver.dts_pedidos GROUP BY 1, 2"
+    ]
+  },
+  {
+    "id": "rpt-10",
+    "nome": "Cancelamentos",
+    "workspace": "Comercial",
+    "dataset": "ds_cancelamentos",
+    "consultas": [
+      "SELECT data, canal, taxa_cancelamento FROM db_gold.dtg_cancelamentos"
+    ]
+  }
+]

@@ -1,0 +1,92 @@
+{
+  "_comentario": "Simula o resultado de consultas de frescor no Trino: data mais recente, linhas no último dia e taxa de nulos por coluna.",
+  "dtb_pedidos": {
+    "data_max": "2026-12-13",
+    "linhas_ultimo_dia": 18420,
+    "taxa_nulos": {}
+  },
+  "dtb_pagamentos": {
+    "data_max": "2026-12-13",
+    "linhas_ultimo_dia": 17955,
+    "taxa_nulos": {}
+  },
+  "dtb_reservas_hotel": {
+    "data_max": "2026-12-13",
+    "linhas_ultimo_dia": 3104,
+    "taxa_nulos": {}
+  },
+  "dtb_parceiros": {
+    "data_max": "2026-12-13",
+    "linhas_ultimo_dia": 812,
+    "taxa_nulos": {}
+  },
+  "dtb_estornos": {
+    "data_max": "2026-12-13",
+    "linhas_ultimo_dia": 402,
+    "taxa_nulos": {}
+  },
+  "dtb_cupons": {
+    "data_max": "2026-12-13",
+    "linhas_ultimo_dia": 95,
+    "taxa_nulos": {}
+  },
+  "dts_pedidos": {
+    "data_max": "2026-12-13",
+    "linhas_ultimo_dia": 18420,
+    "taxa_nulos": {
+      "canal": 0.0
+    }
+  },
+  "dts_pagamentos": {
+    "data_max": "2026-12-12",
+    "linhas_ultimo_dia": 0,
+    "taxa_nulos": {
+      "valor": 0.0
+    }
+  },
+  "dts_reservas_hotel": {
+    "data_max": "2026-12-13",
+    "linhas_ultimo_dia": 3104,
+    "taxa_nulos": {
+      "valor_diaria": 0.0
+    }
+  },
+  "dtg_vendas_diarias": {
+    "data_max": "2026-12-12",
+    "linhas_ultimo_dia": 0,
+    "taxa_nulos": {
+      "valor_vendido": 0.0
+    }
+  },
+  "dtg_reservas_hotel": {
+    "data_max": "2026-12-13",
+    "linhas_ultimo_dia": 2988,
+    "taxa_nulos": {
+      "nome_parceiro": 0.01
+    }
+  },
+  "dtg_kpis_comercial": {
+    "data_max": "2026-12-12",
+    "linhas_ultimo_dia": 0,
+    "taxa_nulos": {
+      "gmv": 0.0
+    }
+  },
+  "dtg_reembolsos": {
+    "data_max": "2026-12-13",
+    "linhas_ultimo_dia": 37,
+    "taxa_nulos": {
+      "motivo": 0.02
+    }
+  },
+  "dtg_cupons": {
+    "data_max": "2026-12-13",
+    "linhas_ultimo_dia": 12,
+    "taxa_nulos": {}
+  },
+  "dtg_cancelamentos": {
+    "data_max": "2026-12-13",
+    "linhas_ultimo_dia": 6,
+    "taxa_nulos": {}
+  }
+}

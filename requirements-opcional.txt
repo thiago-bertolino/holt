@@ -1,0 +1,3 @@
+# A demo roda só com a biblioteca padrão do Python.
+# Este pacote só é necessário para o modo de investigação com a API do Claude (HOLT_INVESTIGADOR=api).
+anthropic

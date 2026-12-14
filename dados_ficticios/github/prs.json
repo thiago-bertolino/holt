@@ -1,0 +1,57 @@
+[
+  {
+    "numero": 485,
+    "repo": "consultas-lake",
+    "titulo": "COM-17 padroniza os nomes de status no cálculo de cancelamento",
+    "autor": "rafael.t",
+    "mesclado_em": "2026-12-13T14:10:00",
+    "arquivos": [
+      "gold/dtg_cancelamentos.sql"
+    ],
+    "diff": "-    COUNT_IF(p.status = 'cancelado') AS cancelados,\n-    COUNT_IF(p.status = 'cancelado') * 100.0 / COUNT(*) AS taxa_cancelamento\n+    COUNT_IF(p.status = 'cancelada') AS cancelados,\n+    COUNT_IF(p.status = 'cancelada') * 100.0 / COUNT(*) AS taxa_cancelamento"
+  },
+  {
+    "numero": 482,
+    "repo": "consultas-lake",
+    "titulo": "HOT-212 formata valor_diaria com o símbolo da moeda",
+    "autor": "pedro.lima",
+    "mesclado_em": "2026-12-13T18:20:00",
+    "arquivos": [
+      "silver/dts_reservas_hotel.sql"
+    ],
+    "diff": "-    CAST(r.valor_diaria AS DECIMAL(10, 2)) AS valor_diaria,\n+    CONCAT('R$ ', CAST(r.valor_diaria AS VARCHAR)) AS valor_diaria,"
+  },
+  {
+    "numero": 479,
+    "repo": "consultas-lake",
+    "titulo": "VEN-88 ajusta a janela incremental de pagamentos",
+    "autor": "joana.reis",
+    "mesclado_em": "2026-12-13T16:05:00",
+    "arquivos": [
+      "silver/incremental_dts_pagamentos.sql"
+    ],
+    "diff": "-WHERE updated_at >= '{run_since}'\n+WHERE updated_at >= '{run_sinse}'"
+  },
+  {
+    "numero": 475,
+    "repo": "consultas-lake",
+    "titulo": "FIN-31 adiciona motivo em dtg_reembolsos",
+    "autor": "carlos.m",
+    "mesclado_em": "2026-12-10T11:40:00",
+    "arquivos": [
+      "gold/dtg_reembolsos.sql"
+    ],
+    "diff": "+    e.motivo,"
+  },
+  {
+    "numero": 131,
+    "repo": "dags-lake",
+    "titulo": "Muda o horário da BI-KPIS para 5h",
+    "autor": "joana.reis",
+    "mesclado_em": "2026-12-09T09:15:00",
+    "arquivos": [
+      "dags/BI-KPIS.py"
+    ],
+    "diff": "-SCHEDULE = \"0 6 * * *\"\n+SCHEDULE = \"0 5 * * *\""
+  }
+]

@@ -1,0 +1,47 @@
+{
+  "_comentario": "Simula o histórico diário dos indicadores monitorados (consultas no Trino). O último valor é o de ontem.",
+  "dtg_cancelamentos.taxa_cancelamento": {
+    "datas": [
+      "2026-12-06",
+      "2026-12-07",
+      "2026-12-08",
+      "2026-12-09",
+      "2026-12-10",
+      "2026-12-11",
+      "2026-12-12",
+      "2026-12-13"
+    ],
+    "valores": [
+      3.1,
+      3.4,
+      2.9,
+      3.2,
+      3.0,
+      3.3,
+      3.1,
+      0.0
+    ]
+  },
+  "dtg_reembolsos.valor_reembolsado": {
+    "datas": [
+      "2026-12-06",
+      "2026-12-07",
+      "2026-12-08",
+      "2026-12-09",
+      "2026-12-10",
+      "2026-12-11",
+      "2026-12-12",
+      "2026-12-13"
+    ],
+    "valores": [
+      48210,
+      51330,
+      47980,
+      50120,
+      49870,
+      52010,
+      50450,
+      49760
+    ]
+  }
+}

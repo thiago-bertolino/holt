@@ -1,0 +1,46 @@
+[
+  {
+    "dag_id": "DI-RDS-1",
+    "data": "2026-12-14",
+    "status": "success",
+    "inicio": "2026-12-14T01:00:00"
+  },
+  {
+    "dag_id": "BI-VENDAS",
+    "data": "2026-12-14",
+    "status": "failed",
+    "inicio": "2026-12-14T03:00:00",
+    "task_falha": "dts_pagamentos",
+    "log": "[2026-12-14 03:04:12] INFO - Renderizando incremental_dts_pagamentos.sql\n[2026-12-14 03:04:12] ERROR - Falha ao preencher os parâmetros da query\nKeyError: 'run_sinse'\n[2026-12-14 03:04:13] INFO - Tasks seguintes marcadas como upstream_failed: dtg_vendas_diarias"
+  },
+  {
+    "dag_id": "BI-VENDAS",
+    "data": "2026-12-13",
+    "status": "success",
+    "inicio": "2026-12-13T03:00:00"
+  },
+  {
+    "dag_id": "BI-HOTEL",
+    "data": "2026-12-14",
+    "status": "success",
+    "inicio": "2026-12-14T03:30:00"
+  },
+  {
+    "dag_id": "BI-FINANCEIRO",
+    "data": "2026-12-14",
+    "status": "success",
+    "inicio": "2026-12-14T04:00:00"
+  },
+  {
+    "dag_id": "BI-KPIS",
+    "data": "2026-12-14",
+    "status": "success",
+    "inicio": "2026-12-14T05:00:00"
+  },
+  {
+    "dag_id": "BI-COMERCIAL",
+    "data": "2026-12-14",
+    "status": "success",
+    "inicio": "2026-12-14T04:30:00"
+  }
+]

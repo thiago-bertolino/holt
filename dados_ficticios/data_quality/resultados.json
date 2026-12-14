@@ -1,0 +1,8 @@
+[
+  {"tabela": "dts_pagamentos", "checagem": "contagem silver x bronze", "status": "falhou", "executada_em": "2026-12-14T05:30:00",
+   "detalhe": "silver com 0 linhas em 13/12, bronze com 17955"},
+  {"tabela": "dts_reservas_hotel", "checagem": "tipo das colunas", "status": "falhou", "executada_em": "2026-12-14T05:30:00",
+   "detalhe": "valor_diaria: esperado DECIMAL, encontrado VARCHAR"},
+  {"tabela": "dts_pedidos", "checagem": "contagem silver x bronze", "status": "ok", "executada_em": "2026-12-14T05:30:00", "detalhe": ""},
+  {"tabela": "dtg_reembolsos", "checagem": "chave primária única", "status": "ok", "executada_em": "2026-12-14T05:30:00", "detalhe": ""}
+]

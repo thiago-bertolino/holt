@@ -1,0 +1,68 @@
+[
+  {
+    "relatorio_id": "rpt-01",
+    "inicio": "2026-12-14T06:00:00",
+    "status": "Completed"
+  },
+  {
+    "relatorio_id": "rpt-02",
+    "inicio": "2026-12-14T06:05:00",
+    "status": "Completed"
+  },
+  {
+    "relatorio_id": "rpt-03",
+    "inicio": "2026-12-14T06:10:00",
+    "status": "Completed"
+  },
+  {
+    "relatorio_id": "rpt-04",
+    "inicio": "2026-12-14T06:15:00",
+    "status": "Completed"
+  },
+  {
+    "relatorio_id": "rpt-05",
+    "inicio": "2026-12-14T06:20:00",
+    "status": "Failed",
+    "erro": {
+      "codigo": "DataFormat.Error",
+      "descricao": "We couldn't convert to Number. Details: R$ 350.00. Column: valor_diaria"
+    }
+  },
+  {
+    "relatorio_id": "rpt-06",
+    "inicio": "2026-12-14T06:25:00",
+    "status": "Failed",
+    "erro": {
+      "codigo": "DataFormat.Error",
+      "descricao": "We couldn't convert to Number. Details: R$ 129.90. Column: valor_diaria"
+    }
+  },
+  {
+    "relatorio_id": "rpt-07",
+    "inicio": "2026-12-14T06:30:00",
+    "status": "Failed",
+    "erro": {
+      "codigo": "DM_GWPipeline_Gateway_InvalidConnectionCredentials",
+      "descricao": "The credentials provided for the Athena source are invalid. Credential owner: ana.souza (conta desativada em 12/12/2026)"
+    }
+  },
+  {
+    "relatorio_id": "rpt-08",
+    "inicio": "2026-10-02T06:35:00",
+    "status": "Disabled",
+    "erro": {
+      "codigo": "RefreshDisabledDueToInactivity",
+      "descricao": "Scheduled refresh was disabled because the dataset hasn't been used for 2 months"
+    }
+  },
+  {
+    "relatorio_id": "rpt-09",
+    "inicio": "2026-12-14T06:40:00",
+    "status": "Completed"
+  },
+  {
+    "relatorio_id": "rpt-10",
+    "inicio": "2026-12-14T06:45:00",
+    "status": "Completed"
+  }
+]
