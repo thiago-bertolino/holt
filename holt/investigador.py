@@ -12,7 +12,7 @@ import os
 import shutil
 import subprocess
 
-from . import fontes, varredura
+from . import caminho, fontes, varredura
 from .config import DADOS, MODELO_CLAUDE, REPO_QUERIES, data_br
 from .linhagem import Linhagem
 
@@ -50,6 +50,8 @@ def montar_dossie(inc):
         frescor = fontes.frescor_tabelas()
         afetadas = [causa] + [t for t in linhagem.queries if causa in linhagem.ascendentes(t)]
         dossie["frescor"] = {t: frescor.get(t) for t in afetadas}
+        dossie["caminho_do_dado"] = caminho.montar(inc, linhagem, frescor)
+        dossie["caminho_explicado"] = caminho.explicar(inc, linhagem, frescor)
     if inc.get("coluna"):
         tabelas = [causa] + [t for nome in inc["relatorios"] for t in linhagem.relatorios[nome]["tabelas"]]
         com_a_coluna = [t for t in tabelas if inc["coluna"] in linhagem.colunas.get(t, {})]
@@ -74,18 +76,13 @@ def _diagnostico_por_regras(inc, dossie):
     ]
     if inc.get("erro"):
         linhas.append(f"*Erro registrado no Power BI:* {inc['erro']}")
-    if dossie.get("linhagem"):
-        linhas += ["", "*Linhagem da causa raiz:*"] + [f"    {l}" for l in dossie["linhagem"]]
+    if dossie.get("caminho_do_dado"):
+        linhas += ["", "*Caminho do dado, do relatório até a origem:*"]
+        linhas += [f"    {l}" for l in dossie["caminho_do_dado"]]
+        linhas.append(dossie["caminho_explicado"])
     if dossie.get("linhagem_coluna"):
         linhas += ["", f"*De onde vem a coluna {inc['coluna']}:*"] + [
             f"    {l}" for l in dossie["linhagem_coluna"]
-        ]
-    if dossie.get("frescor"):
-        linhas += ["", "*Dado mais recente em cada tabela afetada:*"]
-        linhas += [
-            f"    {t}: {data_br(f['data_max'])}, {f['linhas_ultimo_dia']} linhas no último dia"
-            for t, f in dossie["frescor"].items()
-            if f
         ]
     if dossie.get("historico_indicador"):
         serie = dossie["historico_indicador"]

@@ -44,6 +44,10 @@ def main():
     titulo("09:20 · Usuária do comercial pergunta sobre um relatório que já está na lista")
     conversa(bot, "carla.comercial", "oi, o Vendas Diárias está sem os dados de ontem")
 
+    titulo("09:21 · Nome de relatório que não existe: o Holt avisa e mostra a lista")
+    conversa(bot, "carla.comercial", "holt, o BI PEX Aéreo está sem nenhum dado de hoje")
+    conversa(bot, "carla.comercial", "relatorios comercial")
+
     titulo("09:22 · Pergunta fora do escopo: resposta padrão, sem gastar IA")
     conversa(bot, "carla.comercial", "e o GMV de ontem está correto?")
 

@@ -55,6 +55,7 @@ flowchart TB
     P -->|Sim| R1["Resposta padrão<br/>(sem IA, sem custo)"]
     P -->|Não| N{"Citou um relatório?"}
     N -->|Não| R2["Mensagem de ajuda"]
+    N -->|"Citou um nome que não existe"| R5["Avisa que não encontrou,<br/>sugere os parecidos<br/>ou mostra a lista"]
     N -->|Sim| L{"Está na lista<br/>de BIs quebrados?"}
     L -->|Sim| R3["Problema já identificado,<br/>o time está cuidando.<br/>Sem prazo."]
     L -->|Não| R4["Pede detalhes e um exemplo"]
@@ -66,6 +67,7 @@ flowchart TB
 
 Regras importantes:
 
+- **Nome errado não fica sem resposta.** Se o relatório citado não existe, o Holt avisa, sugere os parecidos e mostra a lista com o comando `relatorios`.
 - **Sem prazo.** O bot nunca promete quando o problema será resolvido.
 - **Sem IA para o usuário final.** Perguntas como "esse dado está correto?" recebem uma resposta padrão. Assim o bot não gasta créditos de IA com o que não é falha de relatório.
 - **Aviso automático.** Quem perguntou sobre um relatório recebe uma mensagem quando ele normaliza. Quem relatou um problema novo recebe uma mensagem quando o time conclui o card.
@@ -75,7 +77,7 @@ Regras importantes:
 | Comando | O que o Holt responde |
 |---|---|
 | `lista` | Os incidentes abertos, com os relatórios afetados e o resumo |
-| `investigar <número>` | O diagnóstico completo: o que aconteceu, a linhagem, o log da DAG, o PR suspeito, como corrigir e a confiança |
+| `investigar <número>` | O diagnóstico completo: o que aconteceu, o caminho do dado do relatório até a origem com o ponto onde o problema começa, o log da DAG, o PR suspeito, como corrigir e a confiança |
 | nome de um relatório | O mesmo fluxo do usuário final |
 
 O canal do time recebe só o nome dos relatórios afetados e um resumo. O detalhe vem quando o analista pede.

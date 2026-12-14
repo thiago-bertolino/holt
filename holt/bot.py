@@ -38,7 +38,16 @@ RESPOSTA_FORA_DO_ESCOPO = (
 
 AJUDA_USUARIO = (
     "Oi! Eu sou o Holt e acompanho a saúde dos relatórios. "
-    "Me manda o nome do relatório que está com problema que eu verifico pra você."
+    "Me manda o nome do relatório que está com problema que eu verifico pra você. "
+    "Para ver os relatórios que eu acompanho, mande: relatorios"
+)
+
+SAUDACOES = {"oi", "ola", "bom dia", "boa tarde", "boa noite", "e ai", "opa", "holt", "ajuda"}
+
+PADRAO_NOME_CITADO = re.compile(
+    r"\b(?:bi|relat[oó]rio|dashboard|dash|painel|report)\s+(?:d[oae]\s+)?(.+?)"
+    r"(?:\s+(?:est[aá]|t[aá]|com|sem|n[aã]o|deu|parou|quebrou|veio|sumiu|travou|ficou|hoje|ontem|zerad[oa])\b|[,.!?;]|$)",
+    re.IGNORECASE,
 )
 
 AJUDA_ANALISTA = (
@@ -89,18 +98,81 @@ class HoltBot:
         if any(re.search(p, msg) for p in PERGUNTAS_FORA_DO_ESCOPO):
             return RESPOSTA_FORA_DO_ESCOPO
 
-        relatorio = self._achar_relatorio(msg)
+        pedido_de_lista = re.match(r"(?:lista de |quais )?relatorios\s*(.*)$", msg)
+        if pedido_de_lista:
+            return self._listar_relatorios(pedido_de_lista.group(1))
+
+        citado = self._nome_citado(texto)
+        relatorio = self._achar_relatorio(msg, citado)
         if relatorio:
             return self._sobre_relatorio(usuario, relatorio, conversas)
 
+        if citado and normalizar(citado) not in SAUDACOES:
+            return self._relatorio_nao_encontrado(citado)
+
         return AJUDA_ANALISTA if usuario in ANALISTAS else AJUDA_USUARIO
 
-    def _achar_relatorio(self, msg):
+    def _nome_citado(self, texto):
+        """O nome de relatório que a pessoa digitou, mesmo que ele não exista."""
+        sem_chamado = re.sub(r"^\s*@?holt[\s,:!]*", "", texto, flags=re.IGNORECASE).strip()
+        achado = PADRAO_NOME_CITADO.search(sem_chamado)
+        if achado:
+            return achado.group(1).strip(" \"'")
+        curto = sem_chamado.strip(" .!?\"'")
+        if curto and len(curto.split()) <= 4 and "?" not in sem_chamado:
+            return curto
+        return None
+
+    def _achar_relatorio(self, msg, citado=None):
         for nome_normalizado, nome in self.nomes.items():
             if nome_normalizado in msg:
                 return nome
-        parecido = difflib.get_close_matches(msg, self.nomes, n=1, cutoff=0.75)
-        return self.nomes[parecido[0]] if parecido else None
+        if citado:
+            parecido = difflib.get_close_matches(normalizar(citado), self.nomes, n=1, cutoff=0.85)
+            if parecido:
+                return self.nomes[parecido[0]]
+        return None
+
+    def _parecidos(self, citado):
+        alvo = normalizar(citado)
+        parecidos = difflib.get_close_matches(alvo, self.nomes, n=3, cutoff=0.55)
+        palavras = {p for p in alvo.split() if len(p) >= 4}
+        for normalizado in self.nomes:
+            if palavras & set(normalizado.split()) and normalizado not in parecidos:
+                parecidos.append(normalizado)
+        return [self.nomes[p] for p in parecidos[:5]]
+
+    def _relatorio_nao_encontrado(self, citado):
+        parecidos = self._parecidos(citado)
+        if len(parecidos) == 1:
+            return (
+                f'Não encontrei nenhum relatório chamado "{citado}". Você quis dizer {parecidos[0]}? '
+                "Se for, me manda o nome certinho."
+            )
+        if parecidos:
+            return (
+                f'Não encontrei nenhum relatório chamado "{citado}". Você quis dizer um destes: '
+                f"{', '.join(parecidos)}? Se for um deles, me manda o nome certinho."
+            )
+        return (
+            f'Não encontrei nenhum relatório chamado "{citado}" entre os que eu acompanho. '
+            "Confere se a grafia está igual à do Power BI? Para ver a lista, mande: relatorios"
+        )
+
+    def _listar_relatorios(self, filtro=""):
+        por_workspace = {}
+        for nome, rel in sorted(self.linhagem.relatorios.items()):
+            por_workspace.setdefault(rel["workspace"], []).append(nome)
+        if filtro:
+            por_workspace = {ws: n for ws, n in por_workspace.items() if normalizar(ws) == filtro}
+            if not por_workspace:
+                return f'Não achei o workspace "{filtro}". Mande só "relatorios" para ver todos.'
+        linhas = ["Relatórios que eu acompanho, por workspace:"]
+        for workspace, nomes in sorted(por_workspace.items()):
+            linhas.append(f"*{workspace}:* {', '.join(nomes)}")
+        if not filtro:
+            linhas.append("Para ver um workspace só, mande: relatorios <workspace>")
+        return "\n".join(linhas)
 
     def _sobre_relatorio(self, usuario, relatorio, conversas):
         if relatorio in varredura.relatorios_na_lista():

@@ -46,7 +46,7 @@ class Linhagem:
     def _mapear_queries(self):
         for arquivo in sorted(REPO_QUERIES.rglob("*.sql")):
             nome = arquivo.stem
-            tabela = nome.removeprefix("incremental_")
+            tabela = nome[len("incremental_") :] if nome.startswith("incremental_") else nome
             caminho = arquivo.relative_to(REPO_QUERIES).as_posix()
             item = self.queries.setdefault(tabela, {"arquivos": [], "fontes": set()})
             item["arquivos"].append(caminho)

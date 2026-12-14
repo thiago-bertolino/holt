@@ -2,29 +2,59 @@
 
 **Agente de investigação de falhas em dados.** O Holt monitora o caminho do dado, do banco de origem até o Power BI, encontra a causa raiz de cada relatório quebrado e conversa com o time e com os usuários pelo Slack, antes de alguém precisar reclamar.
 
+## O problema
+
+Numa empresa de turismo online, o time de dados cuidava de centenas de relatórios de Power BI. Cada um dependia de um lake em camadas (bronze, silver e gold) e de dezenas de DAGs do Airflow, que carregavam as tabelas a partir das queries de dois repositórios no GitHub.
+
+**Relatórios quebravam todos os dias, e quem descobria quase sempre era o usuário.** O Power BI registra quando uma atualização automática falha, mas ninguém acompanhava esse log, porque eram centenas de relatórios. Na prática, em quase todos os casos o time só ficava sabendo do problema quando alguém da área de negócio reclamava que o relatório estava sem dados, com erro ou com um número estranho.
+
+### Os dois tipos de falha
+
+**1. Falha de atualização.** A atualização agendada do relatório dá erro, e o Power BI registra o motivo num log. Os motivos mais comuns:
+
+- **Uma coluna mudou de tipo.** Um PR transforma um número em texto numa query da silver, e o Power BI não consegue mais converter o valor.
+- **O schema mudou.** Uma coluna é renomeada ou removida numa query, e o relatório continua procurando o nome antigo.
+- **A credencial deixou de valer.** O dataset estava conectado com o usuário de alguém que saiu da empresa, e a conta foi desativada.
+- **O gateway caiu.** O relatório não consegue chegar até a fonte de dados.
+- **A atualização foi desligada por falta de uso.** O próprio Power BI desliga a atualização automática de relatórios que ninguém abre há meses.
+
+O log diz qual foi o erro, mas não diz de onde ele veio nem quais outros relatórios foram afetados.
+
+**2. Falha silenciosa.** O relatório atualiza normalmente, o Power BI mostra que está tudo certo, mas o dado está errado. Nenhum log registra nada. Os casos mais comuns:
+
+- **Uma DAG falhou ou nem rodou.** A tabela fica sem os dados de hoje, e o relatório atualiza com os dados de ontem ou de anteontem.
+- **A carga veio incompleta.** Uma coluna chega cheia de nulos e os campos aparecem em branco.
+- **Um cálculo foi alterado sem querer num PR.** O indicador passa a mostrar um valor sem sentido, como uma taxa de cancelamento que cai de 3% para zero de um dia para o outro.
+
+Essas falhas só aparecem quando alguém olha o número e estranha.
+
+### Investigar à mão é lento
+
+Para descobrir a causa de um relatório quebrado, o analista precisava:
+
+1. abrir o log de atualização no Power BI;
+2. descobrir quais tabelas a query do relatório usa;
+3. abrir a query de cada tabela no repositório e descer camada por camada, da gold até a bronze, porque o erro quase sempre vem de uma camada anterior;
+4. achar a DAG que carrega cada camada no outro repositório;
+5. abrir o log da DAG no Airflow;
+6. procurar no GitHub o PR que mudou alguma coisa;
+7. depois de corrigir, descobrir quais outros relatórios dependiam da mesma tabela e avisar cada usuário.
+
+E quando uma tabela da gold quebra, dezenas de relatórios falham ao mesmo tempo, e cada reclamação parece um problema separado.
+
+## A solução: o Holt
+
+O Holt faz esse trabalho sozinho. Ele vigia o caminho do dado de hora em hora, percebe as duas falhas antes do usuário, agrupa os relatórios quebrados pela causa raiz e entrega a investigação pronta para o analista. Para o usuário final, responde no Slack se o problema já é conhecido e avisa quando o relatório volta ao normal.
+
 ![Holt investigando uma falha no canal do time](docs/img/slack-analista.png)
 
 ## Uma ideia minha
 
-O Holt é um projeto meu, do começo ao fim. Trabalhando como Analista de Dados numa empresa de turismo online, eu via o time perder horas descobrindo por que um relatório tinha quebrado e, muitas vezes, sabendo do problema só pela reclamação do usuário. **Identifiquei o problema, desenhei a solução, escrevi a proposta e apresentei ao time.** A proposta foi aprovada, mas não chegou a ser implantada por causa de uma reestruturação na empresa.
+O Holt é um projeto meu, do começo ao fim. Eu vivia esse problema no dia a dia como Analista de Dados. **Identifiquei o problema, desenhei a solução, escrevi a proposta e apresentei ao time.** A proposta foi aprovada, mas não chegou a ser implantada por causa de uma reestruturação na empresa.
 
 Este repositório reconstrói o Holt com **dados, repositórios e relatórios fictícios**. A lógica do Holt está implementada e roda no seu computador só com Python. As integrações com os sistemas reais estão escritas, mas não foram testadas contra os serviços reais (veja [O que é real e o que é simulado](#o-que-é-real-e-o-que-é-simulado)).
 
 O nome vem do capitão Raymond Holt, de *Brooklyn Nine-Nine*: metódico, apaixonado por regras e incapaz de deixar um detalhe passar.
-
----
-
-## O problema
-
-Num ambiente com centenas de relatórios de Power BI alimentados por um lake (bronze, silver e gold) e por DAGs do Airflow, uma falha costuma aparecer de dois jeitos.
-
-| | Falha de atualização | Falha silenciosa |
-|---|---|---|
-| **O que é** | A atualização agendada do relatório dá erro | O relatório atualiza normalmente, mas com dado velho ou errado |
-| **Exemplos** | Coluna que mudou de tipo, schema alterado, credencial de alguém que saiu da empresa, gateway fora, atualização desligada por falta de uso | DAG que falhou de madrugada, tabela sem os dados de hoje, coluna cheia de nulos, cálculo alterado sem querer num PR |
-| **Quem percebe hoje** | O log do Power BI, que diz o erro mas não a origem | O usuário final, que reclama |
-
-Nos dois casos a investigação é manual: abrir o log do Power BI, achar as tabelas do relatório, ler a query de cada camada, descobrir qual DAG carrega cada uma e procurar no GitHub o que mudou. E quando uma tabela da gold quebra, dezenas de relatórios falham juntos, e cada um parece um problema separado.
 
 ## Como é hoje e como fica com o Holt
 
@@ -100,6 +130,10 @@ O usuário pergunta pelo relatório. O Holt já sabe do problema, responde sem g
 
 ![Usuária perguntando ao Holt sobre um relatório](docs/img/slack-usuario.png)
 
+Se o nome não bate com nenhum relatório, o Holt avisa, sugere os parecidos e mostra a lista:
+
+![Usuária citando um relatório que não existe](docs/img/slack-usuario-nao-encontrado.png)
+
 Se o problema ainda não é conhecido, o Holt pede detalhes e abre um card para o time:
 
 ![Usuário relatando um problema novo e o Holt abrindo um card](docs/img/slack-usuario-card.png)
@@ -128,7 +162,7 @@ flowchart LR
 
 ## Rode a demo
 
-Precisa só do Python 3.10 ou superior, sem nenhuma biblioteca extra.
+Precisa só do Python 3.8 ou superior, sem nenhuma biblioteca extra.
 
 ```powershell
 git clone https://github.com/thiago-bertolino/holt.git
@@ -190,6 +224,7 @@ holt/
 ├── holt/
 │   ├── linhagem.py               # mapa relatório → tabela → query → DAG → origem
 │   ├── colunas.py                # de onde vem cada coluna, camada por camada
+│   ├── caminho.py                # caminho do dado do relatório até a origem, marcando onde o problema começa
 │   ├── diagnostico.py            # regras de erro, atraso, nulos e variação de indicador
 │   ├── varredura.py              # varredura, agrupamento pela causa raiz e lista do canal
 │   ├── bot.py                    # atendimento ao usuário e ao analista

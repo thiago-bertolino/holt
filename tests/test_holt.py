@@ -107,6 +107,21 @@ class TestVarreduraEBot(unittest.TestCase):
         resposta = self.bot.responder("carla", "o vendas diarias ta sem dado")
         self.assertIn("já está na lista", resposta)
 
+    def test_relatorio_que_nao_existe(self):
+        resposta = self.bot.responder("carla", "holt, o BI PEX Aéreo está sem nenhum dado de hoje")
+        self.assertIn('Não encontrei nenhum relatório chamado "PEX Aéreo"', resposta)
+
+    def test_sugere_relatorio_parecido(self):
+        self.assertIn("Você quis dizer Parceiros Hotel?", self.bot.responder("carla", "Reservas Hotel"))
+
+    def test_aceita_erro_pequeno_de_digitacao(self):
+        self.assertIn("já está na lista", self.bot.responder("carla", "o relatório Vendas Diaria ta zerado"))
+
+    def test_lista_relatorios_por_workspace(self):
+        resposta = self.bot.responder("carla", "relatorios financeiro")
+        self.assertIn("Funil de Pagamentos, Reembolsos", resposta)
+        self.assertNotIn("Vendas Diárias", resposta)
+
     def test_bot_recusa_pergunta_fora_do_escopo(self):
         self.assertEqual(self.bot.responder("carla", "esse numero esta correto?"), RESPOSTA_FORA_DO_ESCOPO)
 
